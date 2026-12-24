@@ -273,9 +273,7 @@
 					<button class="btn" type="button" onclick={() => go(index - 1)}>Back</button>
 				{/if}
 				<button class="btn btn-primary grow" type="submit" disabled={saving}>
-					{#if step === 'welcome'}
-						Get started
-					{:else if step === 'ready'}
+					{#if step === 'ready'}
 						{explainOnly ? 'Back to your trolley' : 'Start shopping'}
 					{:else if step === 'budget' && !budget.trim()}
 						No budget

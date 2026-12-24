@@ -8,7 +8,7 @@ test.describe('on a US phone', () => {
 		page
 	}) => {
 		await page.goto('/');
-		await page.getByRole('button', { name: 'Get started' }).click();
+		await page.getByRole('button', { name: 'Next' }).click();
 		await page.getByLabel('Store name').fill('Target');
 		await page.getByRole('button', { name: 'Next' }).click();
 

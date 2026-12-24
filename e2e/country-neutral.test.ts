@@ -29,7 +29,7 @@ async function expectNeutral(page: Page, screen: string) {
 test('no screen speaks of pounds, pence or VAT for a store with no currency', async ({ page }) => {
 	await page.goto('/');
 	await expectNeutral(page, 'welcome');
-	await page.getByRole('button', { name: 'Get started' }).click();
+	await page.getByRole('button', { name: 'Next' }).click();
 	await page.getByLabel('Store name').fill('Corner Shop');
 	await page.getByLabel('Currency', { exact: true }).selectOption({ label: 'None' });
 	await expectNeutral(page, 'guide: store');

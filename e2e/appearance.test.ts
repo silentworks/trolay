@@ -85,7 +85,7 @@ test.describe('at the largest text size on a narrow phone', () => {
 
 		// The getting started guide's form steps, left before it makes anything.
 		await page.goto('/welcome');
-		await page.getByRole('button', { name: 'Get started' }).click();
+		await page.getByRole('button', { name: 'Next' }).click();
 		await page.getByLabel('Store name').fill('Sainsbury’s Local');
 		await page.getByLabel(/Branch or location/).fill('Watford High Street');
 		expect(await overflowing(page), 'guide: store').toEqual([]);

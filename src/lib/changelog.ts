@@ -25,6 +25,10 @@ export const SECTIONS = [
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '2026.12.24-2',
+		changed: ['The first button in the welcome guide now says Next, like the steps after it.']
+	},
+	{
 		version: '2026.12.24',
 		changed: [
 			'Choosing a currency for a store is quicker: the list is now US dollar, pound, Australian dollar, Ghanaian cedi, Jamaican dollar and euro. A store already set to another currency keeps it.'

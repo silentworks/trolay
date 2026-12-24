@@ -18,7 +18,8 @@
 		'aria-describedby': describedby
 	}: Props = $props();
 
-	const options = currencyOptions();
+	// What it was opened with stays listed, even if it is no longer offered.
+	const options = currencyOptions(undefined, value);
 </script>
 
 <!-- A native select: on a phone it opens the system picker, which can be scrolled by name. -->

@@ -7,8 +7,8 @@ test.use({ storageState: { cookies: [], origins: [] } });
 const UK_ONLY = /£|\bGBP\b|\bpence\b|\bVAT\b/i;
 
 /**
- * The page's text and accessible names, with currency pickers left out: their list of every
- * currency rightly names the pound.
+ * The page's text and accessible names, with currency pickers left out: their list of
+ * currencies rightly names the pound.
  */
 async function wording(page: Page): Promise<string> {
 	return page.evaluate(() => {

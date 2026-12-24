@@ -25,6 +25,12 @@ export const SECTIONS = [
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '2026.12.24',
+		changed: [
+			'Choosing a currency for a store is quicker: the list is now US dollar, pound, Australian dollar, Ghanaian cedi, Jamaican dollar and euro. A store already set to another currency keeps it.'
+		]
+	},
+	{
 		version: '2026.11.27-2',
 		fixed: ['Downloading a backup on an iPhone works again when your trips have price tag photos.']
 	},

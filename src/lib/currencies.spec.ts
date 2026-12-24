@@ -18,13 +18,23 @@ describe('isSupportedCurrency', () => {
 });
 
 describe('currencyOptions', () => {
-	it('lists supported currencies by name in the phone language', () => {
+	it('lists only the offered currencies, by name in the phone language', () => {
 		const list = currencyOptions('en-GB');
+		expect(list.map(({ code }) => code).sort()).toEqual(['AUD', 'EUR', 'GBP', 'GHS', 'JMD', 'USD']);
 		expect(list).toContainEqual({ code: 'EUR', name: 'Euro' });
-		expect(list.some(({ code }) => code === 'JPY')).toBe(false);
 		const names = list.map(({ name }) => name);
 		expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en-GB')));
 		expect(currencyOptions('de-DE')).toContainEqual({ code: 'GBP', name: 'Britisches Pfund' });
+	});
+
+	it('keeps a currency already chosen that is no longer offered', () => {
+		const list = currencyOptions('en-GB', 'SEK');
+		expect(list).toHaveLength(7);
+		expect(list).toContainEqual({ code: 'SEK', name: 'Swedish Krona' });
+		// Not twice, and nothing unsupported.
+		expect(currencyOptions('en-GB', 'GBP')).toHaveLength(6);
+		expect(currencyOptions('en-GB', 'JPY')).toHaveLength(6);
+		expect(currencyOptions('en-GB', '')).toHaveLength(6);
 	});
 });
 
@@ -32,14 +42,18 @@ describe('regionCurrency', () => {
 	it("guesses from the phone's region", () => {
 		expect(regionCurrency('en-GB')).toBe('GBP');
 		expect(regionCurrency('de-DE')).toBe('EUR');
-		expect(regionCurrency('fr-CA')).toBe('CAD');
+		expect(regionCurrency('en-AU')).toBe('AUD');
+		expect(regionCurrency('en-GH')).toBe('GHS');
+		expect(regionCurrency('en-JM')).toBe('JMD');
 		expect(regionCurrency('en-US')).toBe('USD');
 		// No region given: the likeliest one for the language.
 		expect(regionCurrency('de')).toBe('EUR');
 	});
 
-	it('makes no guess for regions it does not know, or whose currency is not supported', () => {
+	it('makes no guess for regions it does not know, or whose currency is not offered', () => {
 		expect(regionCurrency('ja-JP')).toBeUndefined();
 		expect(regionCurrency('en-001')).toBeUndefined();
+		expect(regionCurrency('fr-CA')).toBeUndefined();
+		expect(regionCurrency('sv-SE')).toBeUndefined();
 	});
 });

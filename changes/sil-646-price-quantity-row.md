@@ -2,4 +2,4 @@
 kind: changed
 ---
 
-In the add item card, unit price and quantity now sit side by side on one line.
+On wider phones, unit price and quantity now share one line in the add item card.

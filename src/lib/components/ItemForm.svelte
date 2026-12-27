@@ -309,52 +309,57 @@
 			{/if}
 		</div>
 
-		<!-- Unit price and quantity side by side, each with its label above it: together they make
-		     the line total. -->
-		<div class="form-row pair" class:needs-check={unread.price && !price}>
-			<div class="cell">
-				<label for="{uid}-price">{amountLabel('Unit price', currency)}</label>
-				<input
-					id="{uid}-price"
-					class="input form-value price"
-					bind:value={price}
-					oninput={() => {
-						touched.price = true;
-						priceChecked = false;
-					}}
-					inputmode="decimal"
-					placeholder={minorToInput(0)}
-					aria-invalid={price !== '' && unitPriceMinor === null}
-					aria-describedby={unread.price && !price ? `${uid}-price-check` : undefined}
-				/>
-			</div>
-			<div class="cell">
-				<span id="{uid}-qty-label">Quantity</span>
-				<div class="stepper" role="group" aria-labelledby="{uid}-qty-label">
-					<button
-						class="btn"
-						type="button"
-						aria-label="Decrease quantity"
-						disabled={quantity <= 1}
-						onclick={() => (quantity -= 1)}>−</button
-					>
-					<output aria-live="polite">{quantity}</output>
-					<button
-						class="btn"
-						type="button"
-						aria-label="Increase quantity"
-						onclick={() => (quantity += 1)}>+</button
-					>
+		<!-- Unit price and quantity: one line when the card is wide enough, each label beside its
+		     value; otherwise a row each. -->
+		<div class="price-qty">
+			<div class="pair">
+				<div class="form-row" class:needs-check={unread.price && !price}>
+					<label for="{uid}-price">{amountLabel('Unit price', currency)}</label>
+					<input
+						id="{uid}-price"
+						class="input form-value price"
+						bind:value={price}
+						oninput={() => {
+							touched.price = true;
+							priceChecked = false;
+						}}
+						inputmode="decimal"
+						placeholder={minorToInput(0)}
+						aria-invalid={price !== '' && unitPriceMinor === null}
+						aria-describedby={unread.price && !price ? `${uid}-price-check` : undefined}
+					/>
+					{#if unread.price && !price}
+						<p class="check-hint" id="{uid}-price-check">
+							Couldn't read the price. Please type it.
+						</p>
+					{:else if priceChecked}
+						<p class="checked-hint">✓ Matches the unit price on the label</p>
+					{/if}
+					{#if perUnit}
+						<p class="lookup-hint">Label unit price: {perUnit}</p>
+					{/if}
+				</div>
+
+				<div class="form-row">
+					<span id="{uid}-qty-label">Quantity</span>
+					<div class="stepper" role="group" aria-labelledby="{uid}-qty-label">
+						<button
+							class="btn"
+							type="button"
+							aria-label="Decrease quantity"
+							disabled={quantity <= 1}
+							onclick={() => (quantity -= 1)}>−</button
+						>
+						<output aria-live="polite">{quantity}</output>
+						<button
+							class="btn"
+							type="button"
+							aria-label="Increase quantity"
+							onclick={() => (quantity += 1)}>+</button
+						>
+					</div>
 				</div>
 			</div>
-			{#if unread.price && !price}
-				<p class="check-hint" id="{uid}-price-check">Couldn't read the price. Please type it.</p>
-			{:else if priceChecked}
-				<p class="checked-hint">✓ Matches the unit price on the label</p>
-			{/if}
-			{#if perUnit}
-				<p class="lookup-hint">Label unit price: {perUnit}</p>
-			{/if}
 		</div>
 
 		<div class="form-row">
@@ -530,48 +535,64 @@
 	}
 
 	.price {
+		max-width: 9rem;
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Two halves, a hairline between them, each a label over its value. */
+	/* Unit price and quantity share a line when both fit whole, labels on one line and the price
+	   uncut; otherwise quantity wraps to a line of its own. Each row carries the divider and gap
+	   before it, pulled out past the left edge and clipped there, so a row that starts a line
+	   shows neither. The clip leaves room for focus rings on the other sides. */
+	.price-qty {
+		clip-path: inset(-12px -12px -12px 0);
+	}
+
 	.pair {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		column-gap: 0;
-		padding-top: calc(8px * var(--density));
-		padding-bottom: calc(8px * var(--density));
+		display: flex;
+		flex-wrap: wrap;
+		margin-left: -16px;
 	}
 
-	.pair > .cell {
-		justify-self: stretch;
-		display: grid;
-		align-content: start;
-		row-gap: 4px;
-		min-width: 0;
+	.pair > .form-row {
+		flex: 1 1 auto;
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: 6px;
+		padding-left: 16px;
 	}
 
-	.pair > .cell + .cell {
-		padding-left: 12px;
+	.pair > .form-row::before {
+		content: '';
+		position: absolute;
+		left: 8px;
+		top: calc(8px * var(--density));
+		bottom: calc(8px * var(--density));
 		border-left: 1px solid var(--border);
 	}
 
-	.pair > .cell:first-child {
-		padding-right: 12px;
+	.pair > .form-row > label,
+	.pair > .form-row > span {
+		white-space: nowrap;
 	}
 
-	.cell > label,
-	.cell > span {
-		color: var(--muted);
+	/* Hints take a line of their own, and their length doesn't decide whether the rows fit. */
+	.pair > .form-row > p {
+		flex-basis: 100%;
+		contain: inline-size;
 	}
 
-	/* Read from the start, under its label. The box stays inside the row, as on every other row. */
+	/* A fixed width, room for a four-figure price, so the rows don't move as a price is typed. */
 	.pair .price {
-		width: 100%;
-		text-align: left;
-		font-size: 1.1rem;
+		width: 5rem;
 	}
 
-	.pair .stepper {
-		justify-self: start;
+	/* Still 44px to tap, without spare width. */
+	.pair .stepper .btn {
+		width: 44px;
+		padding: 0;
 	}
 
 	/* The offer's boxes run under the row, like its hints. */

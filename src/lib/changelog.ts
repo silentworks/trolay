@@ -25,6 +25,12 @@ export const SECTIONS = [
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '2026.12.27-2',
+		changed: [
+			"The welcome guide's budget step explains more clearly how the total warns you as you near or go over your budget."
+		]
+	},
+	{
 		version: '2026.12.27',
 		changed: [
 			"The welcome guide now says plainly that you don't need an account, and where to make one if you want to sync and share trips."

@@ -309,21 +309,44 @@
 			{/if}
 		</div>
 
-		<div class="form-row" class:needs-check={unread.price && !price}>
-			<label for="{uid}-price">{amountLabel('Unit price', currency)}</label>
-			<input
-				id="{uid}-price"
-				class="input form-value price"
-				bind:value={price}
-				oninput={() => {
-					touched.price = true;
-					priceChecked = false;
-				}}
-				inputmode="decimal"
-				placeholder={minorToInput(0)}
-				aria-invalid={price !== '' && unitPriceMinor === null}
-				aria-describedby={unread.price && !price ? `${uid}-price-check` : undefined}
-			/>
+		<!-- Unit price and quantity side by side, each with its label above it: together they make
+		     the line total. -->
+		<div class="form-row pair" class:needs-check={unread.price && !price}>
+			<div class="cell">
+				<label for="{uid}-price">{amountLabel('Unit price', currency)}</label>
+				<input
+					id="{uid}-price"
+					class="input form-value price"
+					bind:value={price}
+					oninput={() => {
+						touched.price = true;
+						priceChecked = false;
+					}}
+					inputmode="decimal"
+					placeholder={minorToInput(0)}
+					aria-invalid={price !== '' && unitPriceMinor === null}
+					aria-describedby={unread.price && !price ? `${uid}-price-check` : undefined}
+				/>
+			</div>
+			<div class="cell">
+				<span id="{uid}-qty-label">Quantity</span>
+				<div class="stepper" role="group" aria-labelledby="{uid}-qty-label">
+					<button
+						class="btn"
+						type="button"
+						aria-label="Decrease quantity"
+						disabled={quantity <= 1}
+						onclick={() => (quantity -= 1)}>−</button
+					>
+					<output aria-live="polite">{quantity}</output>
+					<button
+						class="btn"
+						type="button"
+						aria-label="Increase quantity"
+						onclick={() => (quantity += 1)}>+</button
+					>
+				</div>
+			</div>
 			{#if unread.price && !price}
 				<p class="check-hint" id="{uid}-price-check">Couldn't read the price. Please type it.</p>
 			{:else if priceChecked}
@@ -332,26 +355,6 @@
 			{#if perUnit}
 				<p class="lookup-hint">Label unit price: {perUnit}</p>
 			{/if}
-		</div>
-
-		<div class="form-row">
-			<span id="{uid}-qty-label">Quantity</span>
-			<div class="stepper" role="group" aria-labelledby="{uid}-qty-label">
-				<button
-					class="btn"
-					type="button"
-					aria-label="Decrease quantity"
-					disabled={quantity <= 1}
-					onclick={() => (quantity -= 1)}>−</button
-				>
-				<output aria-live="polite">{quantity}</output>
-				<button
-					class="btn"
-					type="button"
-					aria-label="Increase quantity"
-					onclick={() => (quantity += 1)}>+</button
-				>
-			</div>
 		</div>
 
 		<div class="form-row">
@@ -527,8 +530,48 @@
 	}
 
 	.price {
-		max-width: 9rem;
 		font-variant-numeric: tabular-nums;
+	}
+
+	/* Two halves, a hairline between them, each a label over its value. */
+	.pair {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		column-gap: 0;
+		padding-top: calc(8px * var(--density));
+		padding-bottom: calc(8px * var(--density));
+	}
+
+	.pair > .cell {
+		justify-self: stretch;
+		display: grid;
+		align-content: start;
+		row-gap: 4px;
+		min-width: 0;
+	}
+
+	.pair > .cell + .cell {
+		padding-left: 12px;
+		border-left: 1px solid var(--border);
+	}
+
+	.pair > .cell:first-child {
+		padding-right: 12px;
+	}
+
+	.cell > label,
+	.cell > span {
+		color: var(--muted);
+	}
+
+	/* Read from the start, under its label. The box stays inside the row, as on every other row. */
+	.pair .price {
+		width: 100%;
+		text-align: left;
+		font-size: 1.1rem;
+	}
+
+	.pair .stepper {
+		justify-self: start;
 	}
 
 	/* The offer's boxes run under the row, like its hints. */

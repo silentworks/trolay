@@ -239,8 +239,10 @@ The app is served as Workers static assets, configured in `wrangler.jsonc`. The 
    - Build command: `pnpm build`
    - Deploy command: `pnpm db:migrate:remote && pnpm exec wrangler deploy` (migrations are
      applied before the new code goes live)
+   - Production branch: `production`. The Release workflow moves it when a Release PR is
+     merged, so shoppers get a release, not every merge to `main` ([docs/changelog.md](docs/changelog.md)).
    - Non-production branch deploy command: `pnpm exec wrangler preview` (needs the `previews`
-     block in `wrangler.jsonc`)
+     block in `wrangler.jsonc`). `main` and PR branches deploy as previews.
    - The Worker's name must match `name` in `wrangler.jsonc` (`trolay`).
 2. The sync database was created once with `pnpm exec wrangler d1 create trolay`, and its
    `database_id` is in `wrangler.jsonc` under the binding `DB`, the name the Worker reads. A

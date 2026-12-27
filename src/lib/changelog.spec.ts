@@ -4,7 +4,6 @@ import {
 	compareVersions,
 	entriesAfter,
 	releaseDate,
-	shortVersion,
 	unseen,
 	type ChangelogEntry
 } from './changelog.ts';
@@ -41,17 +40,6 @@ describe('compareVersions', () => {
 			'2026.11.08'
 		]);
 		expect(compareVersions('2026.11.07-2', '2026.11.07-2')).toBe(0);
-	});
-});
-
-describe('shortVersion', () => {
-	it('reads a build time as its date in UTC', () => {
-		expect(shortVersion(String(Date.UTC(2026, 10, 7, 23, 59)))).toBe('2026.11.07');
-		expect(shortVersion(String(Date.UTC(2027, 0, 1)))).toBe('2027.01.01');
-	});
-
-	it('keeps a version that is not a time', () => {
-		expect(shortVersion('dev')).toBe('dev');
 	});
 });
 

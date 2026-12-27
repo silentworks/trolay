@@ -25,6 +25,12 @@ export const SECTIONS = [
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '2026.12.27',
+		changed: [
+			"The welcome guide now says plainly that you don't need an account, and where to make one if you want to sync and share trips."
+		]
+	},
+	{
 		version: '2026.12.24-2',
 		changed: ['The first button in the welcome guide now says Next, like the steps after it.']
 	},

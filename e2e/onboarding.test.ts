@@ -8,7 +8,7 @@ test('the guide sets up the first store and trip, keeping what was typed on Back
 }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { name: 'Welcome to Trolay' })).toBeVisible();
-	await expect(page.getByText('If you sign in, your stores and history sync')).toBeVisible();
+	await expect(page.getByText('No account needed to get started!')).toBeVisible();
 	await page.getByRole('button', { name: 'Next' }).click();
 
 	await expect(page.getByRole('heading', { name: 'Where are you shopping?' })).toBeFocused();

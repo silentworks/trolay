@@ -1,3 +1,4 @@
+import { CHANGELOG } from '../src/lib/changelog.ts';
 import { expect, test } from '@playwright/test';
 import { withPasskeys } from './passkeys';
 import { menu } from './shared';
@@ -62,8 +63,10 @@ test('each row opens its page, and its back button returns to Settings', async (
 test('About shows the version and links to the guide', async ({ page }) => {
 	await page.goto('/settings/about');
 	await expect(page.getByText('Version', { exact: true })).toBeVisible();
-	// The short version is the build's date, with the full build number under it.
-	await expect(page.getByText(/^\d{4}\.\d{2}\.\d{2}/)).toBeVisible();
+	// The release, with the build's own number under it.
+	await expect(
+		page.getByText(new RegExp(`^${CHANGELOG[0].version.replaceAll('.', '\\.')}\\b`))
+	).toBeVisible();
 	await expect(page.getByText(/^\d{13}$/)).toBeVisible();
 	await expect(page.getByText('kept on this phone')).toBeVisible();
 	await page.getByRole('link', { name: 'Getting started guide' }).click();

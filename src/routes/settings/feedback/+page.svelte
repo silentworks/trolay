@@ -3,7 +3,7 @@
 	import { version } from '$app/env';
 	import { resolve } from '$app/paths';
 	import { account } from '#lib/auth/account.svelte.ts';
-	import { shortVersion } from '#lib/changelog.ts';
+	import { RELEASE } from '#lib/changelog.ts';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import SettingsGroup from '#lib/components/SettingsGroup.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
@@ -89,7 +89,6 @@
 	);
 
 	const LOOKS = { light: 'Light', dark: 'Dark', system: 'System' } as const;
-	const short = shortVersion(version);
 	let viewport = $state({ width: 0, height: 0 });
 	$effect(() => {
 		const measure = () => (viewport = { width: innerWidth, height: innerHeight });
@@ -101,7 +100,7 @@
 	const details = $derived.by<Details>(() => {
 		const look = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 		return {
-			version: short === version ? version : `${short} (${version})`,
+			version: RELEASE === version ? version : `${RELEASE} (${version})`,
 			userAgent: navigator.userAgent,
 			screen: `${screen.width}×${screen.height}, window ${viewport.width}×${viewport.height}, ${devicePixelRatio}× pixels`,
 			theme: settings.theme === 'system' ? `System (${look})` : LOOKS[settings.theme],

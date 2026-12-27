@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { version } from '$app/env';
 	import { resolve } from '$app/paths';
-	import { shortVersion } from '#lib/changelog.ts';
+	import { RELEASE } from '#lib/changelog.ts';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import SettingsGroup from '#lib/components/SettingsGroup.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import { formatWhen } from '#lib/dates.ts';
 
-	// The version reads as a date: shown short (2026.11.07), with the full build number under it.
-	const short = shortVersion(version);
-	const built = short !== version ? formatWhen(Number(version)) : undefined;
+	// The release shoppers know (2026.11.07-2), with this build's own number under it: SvelteKit
+	// names a build by the time it was made.
+	const built = /^\d+$/.test(version) ? formatWhen(Number(version)) : undefined;
 </script>
 
 <svelte:head>
@@ -17,8 +17,8 @@
 </svelte:head>
 
 {#snippet versionValue()}
-	{short}
-	{#if short !== version}<span class="build">{version}</span>{/if}
+	{RELEASE}
+	{#if RELEASE !== version}<span class="build">{version}</span>{/if}
 {/snippet}
 
 <div class="page">

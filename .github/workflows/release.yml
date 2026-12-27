@@ -1,0 +1,120 @@
+# Releases (docs/changelog.md):
+#
+# - tag: when main's newest released version (src/lib/changelog.json) has no tag yet, which
+#   happens once a Release PR is merged, tag it, make a GitHub Release of its notes, and move the
+#   production branch to it. Cloudflare deploys production from that branch.
+# - release-pr: while changes/ holds change files, keep a Release PR open that turns them into
+#   the next version. Merging it is releasing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  # Daily, so an open Release PR is dated the day it's likely merged, not the day it opened.
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One at a time: two runs could both tag, or both push the release branch.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Tag a new release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+        run: |
+          version=$(node scripts/release.ts current)
+          if [ -z "$version" ]; then echo "Nothing released yet."; exit 0; fi
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already tagged."
+            exit 0
+          fi
+          node scripts/release.ts notes "$version" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$(git rev-parse HEAD)" --title "$version" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+          # Fast-forward only: production never moves back, and a surprise there fails loudly.
+          git push origin "HEAD:refs/heads/production"
+
+  release-pr:
+    needs: tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # A token other than GITHUB_TOKEN, if given, so checks run on the Release PR.
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Anything to release?
+        id: pending
+        run: |
+          node scripts/release.ts check
+          if ls changes/*.md 2>/dev/null | grep -vqx 'changes/README.md'; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No change files: no Release PR needed."
+          fi
+
+      # Prettier formats the released changelog, so the PR passes the lint check.
+      - uses: pnpm/action-setup@v4
+        if: steps.pending.outputs.yes == 'true'
+      - name: Install
+        if: steps.pending.outputs.yes == 'true'
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Open or update the Release PR
+        if: steps.pending.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+        run: |
+          git switch -C release
+          version=$(node scripts/release.ts version)
+          node scripts/release.ts notes "$version" > "$RUNNER_TEMP/notes.md"
+          {
+            echo "Merging this releases **$version** to shoppers: it deploys to production, and phones show these lines in What's new."
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+            echo
+            echo "---"
+            echo "Kept up to date by the Release workflow as change files reach main. Don't edit it by hand: fix a line in its change file on main instead."
+          } > "$RUNNER_TEMP/body.md"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A changes src/lib/changelog.json
+          git commit -q -m "Release $version"
+          # Unchanged since the last run (say, the daily one): leave the PR and its checks be.
+          if git fetch -q origin release 2>/dev/null && git diff --quiet FETCH_HEAD HEAD; then
+            echo "The Release PR is already up to date."
+            exit 0
+          fi
+          git push -f origin release
+
+          if [ -n "$(gh pr list --head release --state open --json number --jq '.[0].number')" ]; then
+            gh pr edit release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head release --title "Release $version" \
+              --body-file "$RUNNER_TEMP/body.md" --label no-changelog
+          fi

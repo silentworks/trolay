@@ -1,5 +1,6 @@
-# Fails a PR that changes the app without a line in the in-app changelog (docs/changelog.md).
-# Label the PR "no-changelog" when shoppers won't notice the change: refactors, tests, tooling.
+# Each PR that changes the app adds a change file in changes/ (docs/changelog.md). Label the PR
+# "no-changelog" when shoppers won't notice the change: refactors, tests, tooling. Released
+# entries (src/lib/changelog.json) are written only by the Release PR.
 name: Changelog
 
 on:
@@ -18,29 +19,54 @@ concurrency:
 jobs:
   changelog:
     runs-on: ubuntu-latest
+    env:
+      # The Release PR: the "release" branch of this repository, not of a fork.
+      IS_RELEASE: ${{ github.head_ref == 'release' && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Change files are well formed
+        run: node scripts/release.ts check
+
+      # The Release PR (from .github/workflows/release.yml) is the one PR that writes the released
+      # changelog, and it adds no change file of its own.
+      - name: Released entries are left to the Release PR
+        if: env.IS_RELEASE != 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        # Only once it exists on the base branch: the PR that brought it in had to add it.
+        run: |
+          if git cat-file -e "$BASE:src/lib/changelog.json" 2>/dev/null &&
+            git diff --name-only "$BASE...$HEAD" | grep -qx 'src/lib/changelog.json'; then
+            echo "::error file=src/lib/changelog.json::This file is written by the Release PR. Add a file in changes/ instead (pnpm change <kind> \"<line>\"); see docs/changelog.md."
+            exit 1
+          fi
+
       # The PR's labels as they are now, not as they were when this run's event happened: a PR
       # opened and then labelled leaves a failed run from before the label, and re-running it
       # should pass.
       - name: Labelled no-changelog?
         id: label
+        if: env.IS_RELEASE != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name')
           if printf '%s\n' "$labels" | grep -qx 'no-changelog'; then
-            echo "Labelled no-changelog, so no changelog line is needed."
+            echo "Labelled no-changelog, so no change file is needed."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
-        if: steps.label.outputs.skip != 'true'
-        with:
-          fetch-depth: 0
-
-      - name: The app changed, so the changelog should too
-        if: steps.label.outputs.skip != 'true'
+      - name: The app changed, so there's a change file
+        if: env.IS_RELEASE != 'true' && steps.label.outputs.skip != 'true'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
@@ -52,10 +78,11 @@ jobs:
             echo "No app files changed."
             exit 0
           fi
-          if printf '%s\n' "$changed" | grep -qx 'src/lib/changelog.ts'; then
-            echo "The changelog was updated."
+          added=$(git diff --name-only --diff-filter=AM "$BASE...$HEAD" -- 'changes/*.md' | grep -vx 'changes/README.md' || true)
+          if [ -n "$added" ]; then
+            printf 'Change file(s):\n%s\n' "$added"
             exit 0
           fi
-          echo "::error file=src/lib/changelog.ts::This PR changes the app but not src/lib/changelog.ts. Add a line for shoppers (see docs/changelog.md), or label the PR no-changelog if they won't notice the change."
+          echo "::error::This PR changes the app but adds no file in changes/. Add one for shoppers (pnpm change <kind> \"<line>\"; see docs/changelog.md), or label the PR no-changelog if they won't notice the change."
           printf 'App files changed:\n%s\n' "$app"
           exit 1

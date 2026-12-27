@@ -140,8 +140,8 @@
 				<li>At the till, check the total against your receipt.</li>
 			</ul>
 			<p class="hint">
-				No account needed to get started! If you want to sync and share your shopping trips, you
-				can create an account any time from Settings in the ••• menu.
+				No account needed to get started! If you want to sync and share your shopping trips, you can
+				create an account any time from Settings in the ••• menu.
 			</p>
 		{:else if step === 'store'}
 			<h2 id="{uid}-heading" tabindex="-1" bind:this={heading}>Where are you shopping?</h2>
@@ -225,8 +225,8 @@
 		{:else if step === 'budget'}
 			<h2 id="{uid}-heading" tabindex="-1" bind:this={heading}>Set a budget for this trip?</h2>
 			<p class="hint">
-				Trolay shows how much of it is left as you add items. The total turns amber when you're
-				close and red once you go over. You can change it during the trip.
+				Trolay shows you how you're doing on your budget, as you shop. When you get close to your
+				limit, the total turns amber. If you end up going over, the total turns red to let you know.
 			</p>
 			<div class="form-rows">
 				<div class="form-row">
